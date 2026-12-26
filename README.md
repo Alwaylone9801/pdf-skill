@@ -132,6 +132,27 @@ python "<skill>/examples/ocr/searchable.py" input.pdf searchable.pdf \
 
 复杂任务可以复制对应示例到工作目录再修改。示例中的演示数据不能直接用于正式交付。
 
+## 表格样式
+
+Agent 优先遵循用户指定的样式、模板和投稿要求。没有指定时按用途选用下列样式。直接运行 [CSV 长表](pdf/examples/create/multipage_table.py) 或 [中文实验报告](pdf/examples/create/chinese_report.py) 时，省略 `--style` 即使用 `screen`。
+
+| 样式 | 适用场景 | 设计 |
+| --- | --- | --- |
+| `screen` | 屏幕阅读、通用报告、用途未说明 | 深蓝灰表头配白字，白色与浅灰蓝隔行交替，细线分隔单元格 |
+| `print` | 打印、复印、手写记录 | 灰色表头，白底灰网格，仅对已确认的计算列加浅灰底 |
+| `academic` | 论文、学术投稿 | 黑白三线表，省略竖线和底色，续页重绘表头与三条横线 |
+
+以下命令用默认样式排版中文 CSV。请替换为覆盖所需字符的字体文件。使用自定义字体时，可省略 `--bold-font` 让表头沿用正文字体。
+
+```bash
+python "<skill>/examples/create/multipage_table.py" data.csv table.pdf \
+  --title "尺寸记录" --font body.ttf --bold-font bold.ttf
+```
+
+CSV 长表支持用 `--note` 添加表注。打印时可加 `--style print --computed-columns 4 5` 给第 4、5 列加底色，列号从 1 开始。该参数只标记已有结果，不计算数据。
+
+三线表缺少完整网格，默认提取方式可能无法还原列。需要复用数据时保留源文件，导出后逐列核对。配色、对齐和分页要求见[表格设计规范](pdf/references/table-styles.md)。
+
 ## 处理原则
 
 - 已知页码时直接定位。长文档先搜索，再读取命中的上下文。

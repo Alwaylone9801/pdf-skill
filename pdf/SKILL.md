@@ -17,7 +17,7 @@ Handle simple tasks directly. For other tasks open only the matching guide. Run 
 
 | When needed | Guide |
 | --- | --- |
-| Search, extract tables, metadata, images, figures or coordinates | [Extract](references/extract.md) |
+| Search, broken text, extract tables, metadata, images, figures or coordinates | [Extract](references/extract.md) |
 | Scans, OCR or a searchable copy | [OCR](references/ocr.md) |
 | Page selection, crop, watermark, password or permissions | [Operations](references/operations.md) |
 | Fill fields, write on static forms, add editable form notes or preview boxes | [Forms](references/forms.md) |
