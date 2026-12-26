@@ -62,6 +62,21 @@ class Recipes(unittest.TestCase):
         self.assertIn("Page 1 | A 1", text)
         self.assertNotIn("Page 2", text)
 
+    def test_loose_search_marks_candidates_and_keeps_source_boundaries(self):
+        c = canvas.Canvas(str(self.d / "wrap.pdf"))
+        c.drawString(30, 700, "Notes En")
+        c.drawString(30, 670, "glish 12 34")
+        c.save()
+        def search(query, *args):
+            return self.example("extract/find_text.py", "wrap.pdf", query, *args)
+        self.assertIn("0 text matches", search("English"))
+        self.assertIn("1 text matches", search("En   glish"))
+        self.assertIn("0 text matches", search("1234"))
+        loose = search("Eng lish", "--ignore-whitespace")
+        self.assertIn(r"En\nglish", loose)
+        self.assertIn("1 candidates", loose)
+        self.assertIn("12 34", search("1234", "--ignore-whitespace"))
+
     def test_text_region_metadata_and_figure(self):
         result = self.example("extract/region.py", "input.pdf", "1", "--box", "40", "40", "280", "110")
         self.assertIn("Field notes", result)

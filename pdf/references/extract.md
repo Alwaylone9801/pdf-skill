@@ -6,7 +6,7 @@
 
 For page 8 use `pdftotext -f 8 -l 8 "input.pdf" -`. Add `-layout` for columns or use `pdftotext -bbox-layout input.pdf words.html` for word boxes. A PDFium alternative is `page.get_textpage().get_text_bounded()`. For known pages skip whole-file searches.
 
-- [Find text](../examples/extract/find_text.py) with `pypdf`. Example arguments `input.pdf "order number" --limit 5`. Read the indicated passages before quoting. The limit controls printed matches. Check variants, line wraps and image-only content before reporting no matches.
+- [Find text](../examples/extract/find_text.py) with `pypdf`. Try `input.pdf "order number" --limit 5`. It ignores case and collapses runs of whitespace to one space. The limit caps excerpts only. For missed line wraps retry with `--ignore-whitespace`. This finds `En glish` for `English` but can also join `12 34` into `1234`. Check these candidates on the page before quoting. It cannot recover reordered columns or image-only text.
 - [Inspect a region](../examples/extract/region.py) with `pdfplumber` and `pypdf`. Start with `input.pdf 2` for metadata, page bounds and word coordinates. Add `--box 40 40 280 110` for text in a region. Coordinates are left, top, right, bottom in page points. Check column order visually if ambiguous. Metadata can be absent or stale.
 
 ## Tables to Excel
