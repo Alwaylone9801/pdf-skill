@@ -269,6 +269,28 @@ runpy.run_path(sys.argv[0], run_name="__main__")"""
     @unittest.skipUnless(os.getenv("PDF_TEST_TESSDATA") and importlib.util.find_spec("tesserocr"),
                          "optional tesserocr, eng.traineddata and pdf.ttf")
     def test_add_searchable_scan_to_mixed_pdf(self):
+        self.check_searchable("--backend", "tesserocr", "--tessdata", os.environ["PDF_TEST_TESSDATA"])
+
+    @unittest.skipUnless(os.getenv("PDF_TEST_TESSERACT"), "optional Tesseract CLI")
+    def test_cli_recognition_and_searchable_scan(self):
+        exe = os.environ["PDF_TEST_TESSERACT"]
+        self.check_searchable("--tesseract", exe)
+        # With site packages disabled, a full image only needs the CLI.
+        command = [sys.executable, "-I", "-S", EXAMPLES / "ocr/recognize.py",
+                   "img/page_1.png", "result.txt", "--lang", "eng", "--tesseract", exe,
+                   "--min-confidence", "80", "--line"]
+        for expected in ("no-such-label", "8135"):
+            result = subprocess.run([*command, "--expect", expected], cwd=self.d, capture_output=True)
+            self.assertIn(b"Low-confidence words", result.stderr)
+            if expected == "8135":
+                self.assertEqual(result.returncode, 0, result.stderr)
+                self.assertIn("8135", (self.d / "result.txt").read_text(encoding="utf-8"))
+            else:
+                self.assertIn(b"Expected text", result.stderr)
+                self.assertNotEqual(result.returncode, 0)
+                self.assertFalse((self.d / "result.txt").exists())
+
+    def check_searchable(self, *options):
         from pypdf import PdfWriter
         # Rasterize a synthetic label so the third page initially has no text.
         render = ROOT / "pdf" / "scripts" / "convert_pdf_to_images.py"
@@ -285,8 +307,13 @@ runpy.run_path(sys.argv[0], run_name="__main__")"""
         writer.append(self.d / "image.pdf")
         writer.write(self.d / "input.pdf")
         self.run_cmd(sys.executable, render, "input.pdf", "scans", "--dpi", "300", "--pages", "3")
-        self.example("ocr/searchable.py", "input.pdf", "searchable.pdf", "--pages", "3",
-                     "--lang", "eng", "--tessdata", os.environ["PDF_TEST_TESSDATA"])
+        args = ["input.pdf", "searchable.pdf", "--pages", "3", "--lang", "eng", *options]
+        failed = subprocess.run([sys.executable, EXAMPLES / "ocr/searchable.py", *args,
+                                 "--expect", "3=missing-token"], cwd=self.d, capture_output=True)
+        self.assertNotEqual(failed.returncode, 0)
+        self.assertIn(b"Expected text", failed.stderr)
+        self.assertFalse((self.d / "searchable.pdf").exists())
+        self.example("ocr/searchable.py", *args, "--expect", "3=8135")
         pages = PdfReader(self.d / "searchable.pdf").pages
         self.assertEqual(len(pages), 3)
         self.assertEqual(pages[1].extract_text().strip(), "B 2")
@@ -309,7 +336,7 @@ runpy.run_path(sys.argv[0], run_name="__main__")"""
         ImageDraw.Draw(image).text((100, 180), text, font=font, fill="black")
         image.save(self.d / "sample.png")
         self.example("ocr/recognize.py", "sample.png", "text.txt", "--lang", "chi_sim+eng",
-                     "--line", "--tessdata", models)
+                     "--line", "--tessdata", models, "--min-confidence", "80", "--expect", "8135")
         result = (self.d / "text.txt").read_text(encoding="utf-8")
         self.assertEqual("".join(result.split()), text.replace(" ", ""))
 

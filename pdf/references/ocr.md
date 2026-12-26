@@ -4,22 +4,29 @@
 
 Check which pages have reliable text, scans or a digital header over a scanned body. Keep good pages intact. Read a few ambiguous details visually when possible. For many pages prefer local OCR. Confirm the scope before an unusually expensive run.
 
+Treat OCR as a draft. Verify names, identifiers, dates, amounts, units and row associations directly against the image before using them as facts. When that is impractical, flag unresolved fields and agree on scope before extensive review. A searchable layer can contain wrong words. No match alone cannot establish absence.
+
+## Pick one local route
+
+Both examples accept `--backend auto` (default), `tesseract` or `tesserocr`. Auto uses the binding when available with a data path, otherwise the CLI. Set `--tesseract "path/to/tesseract.exe"` to select the CLI explicitly in auto mode. Check [tools](troubleshooting.md) if unsure. Use `--tessdata` or `TESSDATA_PREFIX` for the binding or to override CLI language data. Check installed languages before choosing `--lang`.
+
 ## Text only
 
 Render relevant pages with `python "<skill>/scripts/convert_pdf_to_images.py" input.pdf scans --pages 3-5 --dpi 300`. Choose installed languages. Use `chi_sim+eng` for simplified Chinese and English.
 
 - CLI with Tesseract installed: check `tesseract --list-langs`. Run `tesseract scans/page_3.png scans/page_3 -l eng --dpi 300` for `page_3.txt`. In Python, `pytesseract.image_to_string(image, lang="eng")` uses the executable.
-- [Recognize a page or crop](../examples/ocr/recognize.py) with `tesserocr` and Pillow. Use `scans/page_3.png page_3.txt --lang chi_sim+eng --tessdata "path/to/tessdata"`. Add `--box 50 30 910 140 --line` for a known single line in image pixels.
+- [Recognize a page or crop](../examples/ocr/recognize.py) with `scans/page_3.png page_3.txt --lang chi_sim+eng`. The CLI can process a whole image with standard Python. Cropping and the binding require Pillow. For a known single line add `--box 50 30 910 140 --line` in image pixels.
+- Add `--min-confidence 80` to flag uncertain words for review (up to 20 printed). High scores can still be wrong. Avoid printing sensitive words in shared logs. Use repeatable `--expect "INV-2026-0426"` only for independently known literal text. A missing substring blocks the output. Matching substrings do not verify other fields or their positions.
 
-If automatic layout splits a single line, try `--line` or Tesseract CLI `--psm 7`. Keep full-page mode for mixed layouts. Correct skew or orientation where useful. Retain page numbers and check names, dates and digits visually.
+If results conflict, inspect the original and retry only the affected region with a suitable language or single-line mode (CLI `--psm 7`). Changing language or segmentation can corrupt previously correct numbers. Keep full-page mode for mixed layouts.
 
 ## Searchable copy
 
 - OCRmyPDF: `ocrmypdf --pages 3-5 --output-type pdf --optimize 0 -l eng input.pdf searchable.pdf`. Use `--skip-text` for cleanly separated digital and scanned pages. A digital header can make this miss the scanned body.
-- [Add a text layer](../examples/ocr/searchable.py) on known upright image-only pages with `tesserocr`, `pypdf`, `pypdfium2` and Pillow. It renders each selected page itself.
+- [Add a text layer](../examples/ocr/searchable.py) on known upright image-only pages with either backend plus `pypdf`, `pypdfium2` and Pillow. It renders each selected page itself. Add `--expect "3=8135"` to require a known substring on page 3 before saving. Repeat for other checks.
 
 ```sh
-python "<skill>/examples/ocr/searchable.py" input.pdf searchable.pdf --pages 3 4 5 --lang eng --tessdata "path/to/tessdata"
+python "<skill>/examples/ocr/searchable.py" input.pdf searchable.pdf --pages 3 4 5 --lang eng
 ```
 
 The data folder needs the selected trained language files and, for the PDF layer, `pdf.ttf`. Set `TESSDATA_PREFIX` instead of passing `--tessdata` if desired. For partial scans or rotated pages choose a workflow that maps the correct region and orientation. Avoid forced OCR over good text.

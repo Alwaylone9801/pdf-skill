@@ -87,8 +87,8 @@ uv pip install pypdf pdfplumber reportlab pypdfium2 Pillow
 | AES 密码保护 | `pypdf[crypto]` |
 | Excel 表格导出 | `openpyxl` |
 | 压缩、线性化或修复 | `pikepdf`，或系统中的 `qpdf` |
-| 本地 OCR | `tesserocr` 或 `pytesseract`、Tesseract 和语言数据 |
-| 可搜索 PDF | OCRmyPDF，或 `examples/ocr/searchable.py` 所需的 `tesserocr` |
+| 本地 OCR | Tesseract 命令行或 `tesserocr`，以及对应语言数据。裁切和 Python 绑定还需要 Pillow |
+| 可搜索 PDF | OCRmyPDF，或上述任一 OCR 路线加 `pypdf`、`pypdfium2`、Pillow 和 `pdf.ttf` |
 | JavaScript 工作流 | Node.js、`pdf-lib`、`pdfjs-dist` |
 | Node 页面渲染 | `@napi-rs/canvas` |
 
@@ -114,10 +114,16 @@ python "<skill>/examples/extract/tables.py" input.pdf tables.xlsx \
 python "<skill>/examples/create/chinese_report.py" body.ttf report.pdf \
   --csv measurements.csv
 
-# 将指定扫描页添加文字层
+# 查看低置信度词，核对已知编号
+python "<skill>/examples/ocr/recognize.py" scan.png text.txt \
+  --lang chi_sim+eng --min-confidence 80 --expect "INV-2026-0426"
+
+# 给指定扫描页添加文字层
 python "<skill>/examples/ocr/searchable.py" input.pdf searchable.pdf \
-  --pages 3 4 --lang eng --tessdata path/to/tessdata
+  --pages 3 4 --lang eng --expect "3=8135"
 ```
+
+两个 OCR 示例都支持 `--backend auto|tesseract|tesserocr`。在默认模式下指定 `--tesseract` 可直接使用可执行文件的完整路径。只把已独立确认的文字传给 `--expect`，缺失时脚本会在写文件前停止。不需要核对已知文字时省略该参数。姓名、金额、单位和编号仍需对照原图核实。详见 [OCR 指南](pdf/references/ocr.md)。
 
 复杂任务可以复制对应示例到工作目录再修改。示例中的演示数据不能直接用于正式交付。
 
