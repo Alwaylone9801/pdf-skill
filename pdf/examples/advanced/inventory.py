@@ -7,12 +7,13 @@ import argparse
 import json
 from pathlib import Path
 
-import pdfplumber
-
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("directory", type=Path, help="Input folder, non-recursive")
 parser.add_argument("log", type=Path)
 args = parser.parse_args()
+
+import pdfplumber
+
 files = sorted(p for p in args.directory.iterdir() if p.is_file() and p.suffix.lower() == ".pdf")
 if not files:
     parser.error("No input PDFs found")

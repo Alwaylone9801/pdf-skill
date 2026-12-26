@@ -5,12 +5,13 @@
 import argparse
 from pathlib import Path
 
-import pikepdf
-
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("pdf")
 parser.add_argument("output", type=Path)
 args = parser.parse_args()
+
+import pikepdf
+
 with pikepdf.open(args.pdf, attempt_recovery=True) as src:
     if src.is_encrypted:
         parser.error("Check intended output protection before rewriting")

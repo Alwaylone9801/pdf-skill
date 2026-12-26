@@ -7,13 +7,6 @@ import argparse
 import json
 from pathlib import Path
 
-from pypdf import PdfReader
-from pypdf.constants import FieldDictionaryAttributes
-from pypdf.generic import ArrayObject, DictionaryObject, StreamObject
-
-
-Ff = FieldDictionaryAttributes.FfBits
-
 
 def has_xfa(reader):
     acroform = reader.root_object.get("/AcroForm")
@@ -38,6 +31,8 @@ def field_name(field):
 
 
 def iter_widgets(pages):
+    from pypdf.generic import ArrayObject
+
     for page_num, page in enumerate(pages, 1):
         annotations = page.get("/Annots")
         if annotations is None:
@@ -57,6 +52,8 @@ def iter_widgets(pages):
 
 
 def button_states(widget):
+    from pypdf.generic import DictionaryObject, StreamObject
+
     appearance = widget.get("/AP")
     if appearance is not None:
         normal = appearance.get_object().get("/N")
@@ -68,6 +65,11 @@ def button_states(widget):
 
 
 def build_field_info(field_id, field):
+    from pypdf.constants import FieldDictionaryAttributes
+    from pypdf.generic import ArrayObject
+
+    Ff = FieldDictionaryAttributes.FfBits
+
     info = {"field_id": field_id}
     field_type = field.get_inherited("/FT")
     flags = Ff(int(field.get_inherited("/Ff", 0)))
@@ -135,6 +137,9 @@ def main():
     parser.add_argument("input_pdf", type=Path)
     parser.add_argument("output_json", type=Path)
     args = parser.parse_args()
+
+    from pypdf import PdfReader
+
     if args.input_pdf.exists() and args.output_json.exists() and args.input_pdf.samefile(args.output_json):
         parser.error("The output must be a different file from the input PDF")
     reader = PdfReader(args.input_pdf)

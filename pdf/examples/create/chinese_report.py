@@ -13,16 +13,8 @@ from decimal import Decimal, InvalidOperation
 from io import BytesIO
 from pathlib import Path
 
-from reportlab.lib.colors import HexColor
-from reportlab.lib.pagesizes import A4
-from reportlab.lib.styles import ParagraphStyle
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, TableStyle
-
 
 TITLE = "矩形试片面积测量报告"
-INK, TEAL, MUTED = map(HexColor, ("#163049", "#006C69", "#476279"))
 
 
 def measurements(path):
@@ -45,6 +37,14 @@ def measurements(path):
 
 
 def report(font, source):
+    from reportlab.lib.colors import HexColor
+    from reportlab.lib.pagesizes import A4
+    from reportlab.lib.styles import ParagraphStyle
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, TableStyle
+
+    INK, TEAL, MUTED = map(HexColor, ("#163049", "#006C69", "#476279"))
     rows = measurements(source)
     label = "示例数据" if source is None else "测量数据"
     pdfmetrics.registerFont(TTFont("Body", str(font)))

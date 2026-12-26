@@ -8,10 +8,6 @@ import os
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-import pypdfium2 as pdfium
-from pypdf import PdfReader, PdfWriter, Transformation
-from tesserocr import PyTessBaseAPI
-
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("pdf")
 parser.add_argument("output", type=Path)
@@ -19,6 +15,11 @@ parser.add_argument("--pages", type=int, nargs="+", required=True, help="1-based
 parser.add_argument("--lang", required=True, help="Installed language codes such as chi_sim+eng")
 parser.add_argument("--tessdata", default=os.getenv("TESSDATA_PREFIX"))
 args = parser.parse_args()
+
+import pypdfium2 as pdfium
+from pypdf import PdfReader, PdfWriter, Transformation
+from tesserocr import PyTessBaseAPI
+
 if not args.tessdata:
     parser.error("Supply --tessdata or set TESSDATA_PREFIX")
 if args.output.exists():

@@ -8,9 +8,6 @@ import math
 from pathlib import Path
 import sys
 
-import pdfplumber
-from openpyxl import Workbook
-
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("pdf")
 parser.add_argument("xlsx", type=Path)
@@ -29,6 +26,10 @@ empty_policy = parser.add_mutually_exclusive_group()
 empty_policy.add_argument("--keep-empty-rows", action="store_true")
 empty_policy.add_argument("--drop-empty-rows", action="store_true")
 args = parser.parse_args()
+
+import pdfplumber
+from openpyxl import Workbook
+
 if len(set(args.pages)) != len(args.pages):
     parser.error("List each page once")
 if args.expected_columns is not None and args.expected_columns < 1:

@@ -57,6 +57,15 @@ Linux 用户可运行 `sha256sum -c pdf-skill-v1.0.0.zip.sha256`，macOS 用户�
 
 ## 基础依赖
 
+环境不确定时，用准备执行任务的 Python 解释器按需检查。以下命令在仓库根目录运行。
+
+```bash
+python pdf/scripts/check_environment.py --task tables
+python pdf/scripts/check_environment.py --task ocr --lang chi_sim+eng
+```
+
+首次配置可用 `--all` 查看所有路线。诊断只检查当前解释器、工具位置、语言数据及可选依赖，不安装软件或修改 PATH。退出成功表示诊断完成，仍需查看各项结果。Python 示例和脚本均可在缺少第三方库时用 `--help` 查看参数。详见[环境排障](pdf/references/troubleshooting.md)。
+
 内置 Python 脚本使用以下包。
 
 ```bash

@@ -6,15 +6,16 @@
 import argparse
 from pathlib import Path
 
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.pdfgen import canvas
-
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("output", type=Path)
 parser.add_argument("text")
 parser.add_argument("--font", help="Embeddable TrueType font for non-ASCII labels")
 args = parser.parse_args()
+
+from reportlab.pdfbase import pdfmetrics
+from reportlab.pdfbase.ttfonts import TTFont
+from reportlab.pdfgen import canvas
+
 if not args.text.strip() or not args.text.isprintable():
     parser.error("Use one visible line of text")
 font = "Helvetica-Bold"

@@ -7,10 +7,7 @@ import argparse
 import json
 from pathlib import Path
 
-from pypdf import PdfReader, PdfWriter
-from pypdf.generic import ArrayObject, NameObject, NumberObject, TextStringObject
-
-from extract_form_field_info import Ff, get_field_info, has_xfa, iter_widgets
+from extract_form_field_info import get_field_info, has_xfa, iter_widgets
 
 
 def check_value(info, value):
@@ -74,6 +71,11 @@ def read_values(fields_json_path, fields):
 
 
 def update_field(writer, info, value, field, auto_regenerate):
+    from pypdf.generic import ArrayObject, NameObject, NumberObject, TextStringObject
+    from pypdf.constants import FieldDictionaryAttributes
+
+    Ff = FieldDictionaryAttributes.FfBits
+
     field_id = info["field_id"]
     field_type = info["type"]
     page_numbers = info.get("pages", [info["page"]])
@@ -123,6 +125,8 @@ def update_field(writer, info, value, field, auto_regenerate):
 
 
 def fill_pdf_fields(input_pdf_path, fields_json_path, output_pdf_path):
+    from pypdf import PdfReader, PdfWriter
+
     for input_path in (input_pdf_path, fields_json_path):
         if input_path.exists() and output_pdf_path.exists() and input_path.samefile(output_pdf_path):
             raise ValueError("The output must be a different file from both inputs")

@@ -6,10 +6,15 @@
 
 Check what is already available in the current interpreter and on PATH. Use an existing project environment when possible. Add only the tools needed for the chosen workflow.
 
+If the environment is unclear, run `python "<skill>/scripts/check_environment.py" --task tables` with the intended interpreter. Choose `read`, `tables`, `forms`, `create`, `render`, `advanced`, `javascript` or `ocr`. Use `--all` for setup only. Python scripts accept `--help` without third-party packages. Discovery cannot prove a package will load. Test the chosen route on one relevant input.
+
+For OCR add `--lang chi_sim+eng` and optionally `--tesseract "path/to/tesseract.exe"` or `--tessdata "path/to/tessdata"`. A running process may have an old PATH. Use full paths or start a new session. For JavaScript check from the project containing the examples.
+
 | Task | Python packages or local tools |
 | --- | --- |
 | Inspect, split, merge, interact with forms | `pypdf`, with `pypdf[crypto]` for AES |
 | Extract positioned text or static form structure | `pdfplumber` |
+| Export Excel tables | `pdfplumber` and `openpyxl` |
 | Generate PDFs or fill static pages | `reportlab` and `pypdf` for overlays |
 | Render pages or preview boxes | `pypdfium2` and `Pillow` for the renderer, `Pillow` alone for the preview |
 | CLI rendering, text or images | Poppler's `pdftoppm`, `pdftotext` or `pdfimages` |

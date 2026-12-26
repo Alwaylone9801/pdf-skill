@@ -7,12 +7,12 @@ import argparse
 import math
 from pathlib import Path
 
-from PIL import Image, ImageDraw
-
 from check_bounding_boxes import load_fields
 
 
 def preview(page, fields_path, image_path, output_path):
+    from PIL import Image, ImageDraw
+
     for source in (image_path, fields_path):
         if output_path.exists() and output_path.samefile(source):
             raise ValueError("Choose a separate preview path")

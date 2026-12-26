@@ -6,8 +6,6 @@
 import argparse
 import re
 
-from pypdf import PdfReader
-
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("pdf")
 parser.add_argument("phrase", help="Literal phrase, ignoring case and collapsing whitespace to one space")
@@ -15,6 +13,9 @@ parser.add_argument("--limit", type=int, default=8, help="Maximum excerpts to di
 parser.add_argument("--ignore-whitespace", action="store_true",
                     help="Ignore all whitespace. Check candidates for false joins across words or fields.")
 args = parser.parse_args()
+
+from pypdf import PdfReader
+
 separator = "" if args.ignore_whitespace else " "
 needle = separator.join(args.phrase.split())
 if not needle or args.limit < 1:

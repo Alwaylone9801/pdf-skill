@@ -9,14 +9,6 @@ import math
 from pathlib import Path
 import re
 
-from pypdf import PdfReader, PdfWriter, Transformation
-from pypdf.annotations import FreeText
-from pypdf.generic import DictionaryObject, NameObject, NumberObject, TextStringObject
-from reportlab.pdfbase.pdfdoc import xObjectName
-from reportlab.pdfbase import pdfmetrics
-from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.pdfgen import canvas
-
 from check_bounding_boxes import load_fields
 
 
@@ -42,6 +34,8 @@ def page_geometry(page):
 
 
 def draw_field(layer, field, box, font, embedded_font):
+    from reportlab.pdfbase import pdfmetrics
+
     x0, y0, x1, y1 = box
     style = field["entry_text"]
     size = style.get("font_size", 10)
@@ -80,6 +74,10 @@ def draw_field(layer, field, box, font, embedded_font):
 
 def add_annotations(writer, page, overlay, specs, embedded_font):
     """Keep each appearance independent, including its original font resources."""
+    from pypdf.annotations import FreeText
+    from pypdf.generic import DictionaryObject, NameObject, NumberObject, TextStringObject
+    from reportlab.pdfbase.pdfdoc import xObjectName
+
     appearances = overlay["/Resources"]["/XObject"]
     for name, rect, style in specs:
         appearance = appearances["/" + xObjectName(name)].clone(writer)
@@ -104,6 +102,11 @@ def add_annotations(writer, page, overlay, specs, embedded_font):
 
 
 def fill(pdf_path, fields_path, output_path, font_path=None, annotations=False):
+    from pypdf import PdfReader, PdfWriter, Transformation
+    from reportlab.pdfbase import pdfmetrics
+    from reportlab.pdfbase.ttfonts import TTFont
+    from reportlab.pdfgen import canvas
+
     for source in (pdf_path, fields_path, font_path):
         if source is not None and output_path.exists() and source.exists() and output_path.samefile(source):
             raise ValueError("Choose a separate output path")

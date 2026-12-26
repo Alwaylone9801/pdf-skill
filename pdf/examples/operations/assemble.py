@@ -6,8 +6,6 @@
 import argparse
 from pathlib import Path
 
-from pypdf import PdfReader, PdfWriter
-
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("output", type=Path)
 parser.add_argument("--source", nargs=2, action="append", required=True, metavar=("PDF", "PAGES"),
@@ -15,6 +13,8 @@ parser.add_argument("--source", nargs=2, action="append", required=True, metavar
 parser.add_argument("--rotate", nargs=2, type=int, action="append", default=[],
                     metavar=("OUTPUT_PAGE", "DEGREES"))
 args = parser.parse_args()
+
+from pypdf import PdfReader, PdfWriter
 
 out = PdfWriter()
 for path, spec in args.source:

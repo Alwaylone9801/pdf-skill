@@ -6,9 +6,6 @@
 import argparse
 from pathlib import Path
 
-import pdfplumber
-from pypdf import PdfReader
-
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("pdf")
 parser.add_argument("page", type=int, help="1-based file page")
@@ -16,6 +13,9 @@ parser.add_argument("--box", type=float, nargs=4, metavar=("LEFT", "TOP", "RIGHT
 parser.add_argument("--png", type=Path, help="New PNG file for the selected region")
 parser.add_argument("--dpi", type=int, default=216)
 args = parser.parse_args()
+
+import pdfplumber
+from pypdf import PdfReader
 
 doc = PdfReader(args.pdf)
 info = doc.metadata or {}

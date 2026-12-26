@@ -7,8 +7,6 @@ import argparse
 import json
 from pathlib import Path
 
-import pdfplumber
-
 
 def visible_box(page):
     """Apply the raw crop margins to pdfplumber's displayed media rectangle."""
@@ -24,6 +22,8 @@ def visible_box(page):
 
 
 def extract(pdf_path, pages=None):
+    import pdfplumber
+
     output = {"pages": [], "labels": [], "lines": [], "checkboxes": [], "row_boundaries": []}
     with pdfplumber.open(pdf_path) as doc:
         numbers = range(1, len(doc.pages) + 1) if pages is None else dict.fromkeys(pages)

@@ -6,8 +6,6 @@
 import argparse
 from pathlib import Path
 
-from pypdf import PdfReader
-
 from extract_form_field_info import has_xfa, iter_widgets
 
 
@@ -15,6 +13,9 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("input_pdf", type=Path)
     args = parser.parse_args()
+
+    from pypdf import PdfReader
+
     reader = PdfReader(args.input_pdf)
     if has_xfa(reader):
         print("XFA form detected. The AcroForm filling helper does not handle XFA.")

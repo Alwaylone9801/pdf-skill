@@ -7,8 +7,6 @@ import argparse
 from math import isfinite
 from pathlib import Path
 
-from pypdf import PdfReader, PdfWriter, Transformation
-
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("pdf")
 parser.add_argument("output", type=Path)
@@ -16,6 +14,9 @@ parser.add_argument("--mark", help="PDF containing the overlay")
 parser.add_argument("--inset", type=float, default=0, help="Crop each edge by this many PDF points")
 parser.add_argument("--pages", type=int, nargs="+", help="1-based pages. Omit for all pages")
 args = parser.parse_args()
+
+from pypdf import PdfReader, PdfWriter, Transformation
+
 if not isfinite(args.inset) or args.inset < 0 or not (args.mark or args.inset):
     parser.error("Supply a mark and/or a positive inset")
 

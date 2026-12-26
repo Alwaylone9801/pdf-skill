@@ -7,8 +7,6 @@ import argparse
 from contextlib import closing
 from pathlib import Path
 
-import pypdfium2 as pdfium
-
 
 def page_numbers(spec, count):
     if spec is None:
@@ -27,6 +25,8 @@ def page_numbers(spec, count):
 
 
 def render(pdf_path, output_dir, pages=None, dpi=160):
+    import pypdfium2 as pdfium
+
     if dpi <= 0:
         raise ValueError("DPI must be positive")
     with pdfium.PdfDocument(pdf_path) as doc:
@@ -48,6 +48,9 @@ def main():
     parser.add_argument("--pages", help="1-based pages or ranges, e.g. 1,3-5")
     parser.add_argument("--dpi", type=int, default=160)
     args = parser.parse_args()
+
+    import pypdfium2 as pdfium
+
     try:
         render(args.pdf, args.output_dir, args.pages, args.dpi)
     except (OSError, ValueError, pdfium.PdfiumError) as exc:

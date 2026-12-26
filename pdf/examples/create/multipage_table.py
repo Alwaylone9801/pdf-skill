@@ -10,6 +10,13 @@ from pathlib import Path
 import sys
 from xml.sax.saxutils import escape
 
+parser = argparse.ArgumentParser(description=__doc__)
+parser.add_argument("csv", type=Path, help="UTF-8 CSV with a header")
+parser.add_argument("output", type=Path)
+parser.add_argument("--title", required=True)
+parser.add_argument("--font", help="Path to an embeddable TrueType font")
+args = parser.parse_args()
+
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import A4
 from reportlab.lib.styles import ParagraphStyle
@@ -17,12 +24,6 @@ from reportlab.pdfbase import pdfmetrics
 from reportlab.pdfbase.ttfonts import TTFont
 from reportlab.platypus import LongTable, Paragraph, SimpleDocTemplate, TableStyle
 
-parser = argparse.ArgumentParser(description=__doc__)
-parser.add_argument("csv", type=Path, help="UTF-8 CSV with a header")
-parser.add_argument("output", type=Path)
-parser.add_argument("--title", required=True)
-parser.add_argument("--font", help="Path to an embeddable TrueType font")
-args = parser.parse_args()
 with args.csv.open(encoding="utf-8-sig", newline="") as src:
     rows = [row for row in csv.reader(src) if row]
 if len(rows) < 2 or any(len(row) != len(rows[0]) for row in rows):

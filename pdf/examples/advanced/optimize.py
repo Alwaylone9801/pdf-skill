@@ -5,13 +5,13 @@
 import argparse
 from pathlib import Path
 
-import pikepdf
-
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("pdf", type=Path)
 parser.add_argument("output", type=Path)
 parser.add_argument("--web", action="store_true", help="Optimize first-page access instead of size")
 args = parser.parse_args()
+
+import pikepdf
 
 with pikepdf.open(args.pdf, attempt_recovery=False) as pdf:
     if pdf.is_encrypted:

@@ -6,13 +6,14 @@
 import argparse
 from pathlib import Path
 
-from pypdf import PdfReader, PdfWriter
-
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("pdf")
 parser.add_argument("directory", type=Path)
 parser.add_argument("--size", type=int, default=1, help="Pages per output, default 1")
 args = parser.parse_args()
+
+from pypdf import PdfReader, PdfWriter
+
 if args.size < 1:
     parser.error("Group size must be positive")
 src = PdfReader(args.pdf)

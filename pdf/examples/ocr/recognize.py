@@ -6,9 +6,6 @@ import argparse
 import os
 from pathlib import Path
 
-from PIL import Image
-from tesserocr import PSM, PyTessBaseAPI
-
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("image")
 parser.add_argument("output", type=Path)
@@ -17,6 +14,10 @@ parser.add_argument("--tessdata", default=os.getenv("TESSDATA_PREFIX"))
 parser.add_argument("--box", nargs=4, type=int, help="left top right bottom in image pixels")
 parser.add_argument("--line", action="store_true", help="Only for a single line")
 args = parser.parse_args()
+
+from PIL import Image
+from tesserocr import PSM, PyTessBaseAPI
+
 if not args.tessdata:
     parser.error("Supply --tessdata or set TESSDATA_PREFIX")
 mode = PSM.SINGLE_LINE if args.line else PSM.AUTO

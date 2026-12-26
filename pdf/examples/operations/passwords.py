@@ -7,15 +7,15 @@ import argparse
 from getpass import getpass
 from pathlib import Path
 
-from pypdf import PdfReader, PdfWriter
-from pypdf.constants import UserAccessPermissions as P
-
 parser = argparse.ArgumentParser(description=__doc__)
 parser.add_argument("action", choices=["protect", "open-copy"])
 parser.add_argument("pdf")
 parser.add_argument("output", type=Path)
 parser.add_argument("--no-print", action="store_true", help="Disable printing in compliant viewers")
 args = parser.parse_args()
+
+from pypdf import PdfReader, PdfWriter
+from pypdf.constants import UserAccessPermissions as P
 
 src = PdfReader(args.pdf)
 if args.action == "protect":
