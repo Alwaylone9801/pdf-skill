@@ -4,7 +4,7 @@
 
 Check which pages have reliable text, scans or a digital header over a scanned body. Keep good pages intact. Read a few ambiguous details visually when possible. For many pages prefer local OCR. Confirm the scope before an unusually expensive run.
 
-Treat OCR as a draft. Verify names, identifiers, dates, amounts, units and row associations directly against the image before using them as facts. When that is impractical, flag unresolved fields and agree on scope before extensive review. A searchable layer can contain wrong words. No match alone cannot establish absence.
+**Treat OCR as a draft.** Even an unchanged scan can hide errors in its searchable layer. Mixed scripts, handwriting and blurred pages can cause substitutions, omissions and misplaced rows. Check names, IDs, dates, amounts, units and row associations against the image before relying on them. Flag unresolved fields and agree on scope before extensive review.
 
 ## Pick one local route
 
@@ -32,3 +32,5 @@ python "<skill>/examples/ocr/searchable.py" input.pdf searchable.pdf --pages 3 4
 The data folder needs the selected trained language files and, for the PDF layer, `pdf.ttf`. Set `TESSDATA_PREFIX` instead of passing `--tessdata` if desired. For partial scans or rotated pages choose a workflow that maps the correct region and orientation. Avoid forced OCR over good text.
 
 Reopen the result. Compare page count and appearance, search known terms on affected pages, and check alignment of selected words. Confirm original text remains searchable elsewhere. Report failed pages and unresolved readings.
+
+A failed search or literal `--expect` check cannot establish absence. Extracted text may contain `实验 记录` for `实验记录`. Use [find_text.py](../examples/extract/find_text.py) with `--ignore-whitespace` on a saved PDF to locate candidates. Verify the scan before joining words or digits.
