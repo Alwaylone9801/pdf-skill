@@ -1,0 +1,50 @@
+name: Release PDF Skill
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    if: github.event.created
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          persist-credentials: false
+
+      - name: Build and verify the standalone skill
+        shell: bash
+        run: |
+          version='(0|[1-9][0-9]*)'
+          [[ "$GITHUB_REF_NAME" =~ ^v$version\.$version\.$version$ ]] || {
+            echo 'Expected a stable version tag such as v1.0.0' >&2
+            exit 1
+          }
+          archive="pdf-skill-$GITHUB_REF_NAME.zip"
+          git archive --format=zip --output="$archive" HEAD pdf/
+
+          # Run package tests against the extracted files, outside the checkout.
+          stage=$(mktemp -d)
+          unzip -q "$archive" -d "$stage"
+          mkdir "$stage/tests"
+          cp tests/test_package.py "$stage/tests/"
+          cp LICENSE NOTICE "$stage/"
+          python3 -B -m unittest discover -s "$stage/tests" -p test_package.py -v
+          sha256sum "$archive" > "$archive.sha256"
+          sha256sum --check "$archive.sha256"
+
+      - name: Publish ZIP and checksum
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          archive="pdf-skill-$GITHUB_REF_NAME.zip"
+          gh release create "$GITHUB_REF_NAME" "$archive" "$archive.sha256" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "PDF Skill $GITHUB_REF_NAME" --notes-from-tag

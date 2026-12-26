@@ -35,7 +35,23 @@ Skill 入口只链接到需要的专题。专题再链接到对应的示例。�
 
 ## 部署
 
-把 `pdf/` 目录复制到目标平台的 Skill 目录，并保留其相对目录结构。部署时只需要 `pdf/`，不需要复制本地来源快照、`tests/` 或 `.venv/`。
+1. 在 [GitHub Releases](https://github.com/Alwaylone9801/pdf-skill/releases) 选择版本，从 Assets 下载 `pdf-skill-vX.Y.Z.zip` 和同名的 `.zip.sha256` 文件。GitHub 自动生成的 Source code 压缩包包含整个仓库。
+2. 核对校验值后解压，将整个 `pdf/` 文件夹复制到平台的 Skill 目录。确认入口路径为 `pdf/SKILL.md`，保留包内的许可证和归属说明。
+
+也可以直接克隆仓库，复制其中的 [pdf/](pdf/) 目录。两种方式都无需安装仓库的测试依赖。
+
+在下载目录用 PowerShell 校验首版文件。其他版本请替换版本号。
+
+```powershell
+$zip = 'pdf-skill-v1.0.0.zip'
+$expected = ((Get-Content -LiteralPath "$zip.sha256" -Raw) -split '\s+')[0]
+if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) {
+    throw 'SHA-256 校验失败，请重新下载'
+}
+Expand-Archive -LiteralPath $zip -DestinationPath 'pdf-skill-v1.0.0'
+```
+
+Linux 用户可运行 `sha256sum -c pdf-skill-v1.0.0.zip.sha256`，macOS 用户可运行 `shasum -a 256 -c pdf-skill-v1.0.0.zip.sha256`。
 
 这个 Skill 没有安装步骤，也没有必须设置的环境变量。平台需要能读取 `SKILL.md`，Agent 需要能从该文件所在目录读取相对路径并执行脚本。
 
@@ -116,6 +132,17 @@ node tests/test_javascript.mjs
 ```
 
 可选测试会在相应依赖或字体缺失时跳过。完整覆盖范围和验证边界记录在 [COVERAGE.md](COVERAGE.md)。
+
+## 发布版本（维护者）
+
+完成回归测试并将要发布的提交推送到 `main` 后，为该提交创建带注释的稳定版标签。以下以未来的补丁版本为例。标签注释会成为 Release Notes。
+
+```bash
+git tag -a v1.0.1 -m "在这里填写本次变更和升级说明"
+git push origin refs/tags/v1.0.1
+```
+
+[发布工作流](.github/workflows/release.yml) 仅在创建 `v主版本.次版本.补丁版本` 格式的标签时运行。它从标签对应的提交打包 `pdf/`，解压后运行 [部署检查](tests/test_package.py)，核对入口、链接、许可证、上游版本和修改声明。检查通过后生成 SHA-256 校验文件并上传两个附件。普通分支推送不会发布版本。
 
 ## 许可证和来源
 
