@@ -102,13 +102,16 @@ uv pip install pypdf pdfplumber reportlab pypdfium2 Pillow
 # 搜索文字并显示带上下文的页码
 python "<skill>/examples/extract/find_text.py" input.pdf "order number" --limit 5
 
+# 折行漏检时查找候选，核对原文中的空格与字段边界
+python "<skill>/examples/extract/find_text.py" input.pdf "English" --ignore-whitespace
+
 # 合并指定页面并旋转输出页
 python "<skill>/examples/operations/assemble.py" merged.pdf \
   --source a.pdf 1,3,4 --source b.pdf all --rotate 1 90
 
-# 从跨页续表导出 Excel
+# 已确认续表有 7 个业务列和 48 条数据，排除重复表头和来源页码列
 python "<skill>/examples/extract/tables.py" input.pdf tables.xlsx \
-  --pages 2 3 --join
+  --pages 2 3 --join --strict --expected-columns 7 --expected-rows 48
 
 # 创建中文实验报告。正式数据通过 CSV 传入
 python "<skill>/examples/create/chinese_report.py" body.ttf report.pdf \
@@ -122,6 +125,8 @@ python "<skill>/examples/ocr/recognize.py" scan.png text.txt \
 python "<skill>/examples/ocr/searchable.py" input.pdf searchable.pdf \
   --pages 3 4 --lang eng --expect "3=8135"
 ```
+
+表格导出会报告各页列数、数据行数、空行和稀疏行。行列数未知时省略相应约束，先检查表头、跨页断行和关键值。无框表格使用 `--borderless`，它默认跳过全空数据行。如需保留空行，添加 `--keep-empty-rows`。仅有横线或行底色的表格可分别指定横纵策略。详见[提取指南](pdf/references/extract.md)。
 
 两个 OCR 示例都支持 `--backend auto|tesseract|tesserocr`。在默认模式下指定 `--tesseract` 可直接使用可执行文件的完整路径。只把已独立确认的文字传给 `--expect`，缺失时脚本会在写文件前停止。不需要核对已知文字时省略该参数。姓名、金额、单位和编号仍需对照原图核实。详见 [OCR 指南](pdf/references/ocr.md)。
 

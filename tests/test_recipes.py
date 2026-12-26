@@ -1,5 +1,6 @@
 """Exercise the standalone Python examples in a workspace separate from the skill."""
 
+import csv
 import importlib.util
 import json
 import os
@@ -133,6 +134,60 @@ class Recipes(unittest.TestCase):
             book = load_workbook(self.d / out)
             self.assertEqual(list(book.active.values), rows)
             book.close()
+
+    @unittest.skipUnless(importlib.util.find_spec("openpyxl") and os.getenv("PDF_TEST_FONT"),
+                         "optional openpyxl and CJK TrueType font")
+    def test_chinese_table_round_trip_and_search(self):
+        from openpyxl import load_workbook
+        rows = [["编号", "姓名", "组别", "读数甲", "读数乙", "读数丙", "备注"]]
+        for i in range(1, 49):
+            rows.append([f"{i:07}", "测试员", "实验室(1)组", str(i), "0", "88",
+                         "含中文、English 与数字 0426" if i % 9 == 0 else "已核"])
+        with (self.d / "source.csv").open("w", encoding="utf-8-sig", newline="") as out:
+            csv.writer(out).writerows(rows)
+        self.example("create/multipage_table.py", "source.csv", "table.pdf",
+                     "--title", "分组测量记录", "--font", os.environ["PDF_TEST_FONT"])
+        pages = PdfReader(self.d / "table.pdf").pages
+        self.assertGreater(len(pages), 1)
+        numbers = [str(n) for n in range(1, len(pages) + 1)]
+        self.example("extract/tables.py", "table.pdf", "roundtrip.xlsx", "--pages", *numbers,
+                     "--join", "--strict", "--expected-columns", "7", "--expected-rows", "48")
+        book = load_workbook(self.d / "roundtrip.xlsx")
+        exported = list(book.active.values)
+        book.close()
+        self.assertEqual([list(row[1:]) for row in exported], rows)
+        self.assertEqual(exported[0][0], "PDF page")
+        source = [page.extract_text() for page in pages]
+        for page_number, identifier, *_ in exported[1:]:
+            self.assertIn(identifier, source[page_number - 1])
+        for query, count in (("实验室(1)组", 48), ("English", 5)):
+            result = self.example("extract/find_text.py", "table.pdf", query, "--limit", "1")
+            self.assertIn(f"{count} text matches, 1 shown", result)
+
+    @unittest.skipUnless(importlib.util.find_spec("openpyxl"), "optional openpyxl")
+    def test_fragmented_rows_are_reported_without_guessing_a_join(self):
+        from openpyxl import load_workbook
+        c = canvas.Canvas(str(self.d / "fragments.pdf"))
+        c.grid([30, 100, 170, 240], [300, 320, 340, 360, 380])
+        for x, value in zip([34, 104, 174], ["ID", "Name", "Score"]):
+            c.drawString(x, 366, value)
+        c.drawString(34, 346, "001")
+        c.drawString(104, 346, "Long")
+        c.drawString(104, 326, "name")
+        c.save()
+        args = [sys.executable, EXAMPLES / "extract/tables.py", "fragments.pdf", "out.xlsx",
+                "--pages", "1", "--join", "--drop-empty-rows"]
+        strict = subprocess.run([*args, "--strict"], cwd=self.d, capture_output=True)
+        self.assertNotEqual(strict.returncode, 0)
+        self.assertIn(b"sparse rows", strict.stderr)
+        self.assertFalse((self.d / "out.xlsx").exists())
+        loose = subprocess.run(args, cwd=self.d, check=True, capture_output=True)
+        self.assertIn(b"dropped=1 sparse=1", loose.stdout)
+        self.assertIn(b"WARNING", loose.stderr)
+        book = load_workbook(self.d / "out.xlsx")
+        self.assertEqual(list(book.active.values)[1:], [
+            (1, "001", "Long", None), (1, None, "name", None)])
+        book.close()
 
     def test_page_selection_and_rotation(self):
         self.example("operations/assemble.py", "merged.pdf", "--source", "a.pdf", "1,3,4",

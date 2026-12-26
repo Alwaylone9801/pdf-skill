@@ -51,13 +51,15 @@ def footer(c, doc):
 
 
 def column_widths(available):
-    # Include two 6 pt cell paddings and a small allowance for rounding.
+    # Leave room for rounding. Tighten padding before breaking any words.
     widths = [max(pdfmetrics.stringWidth(line, font, 10)
-                  for value in col for line in value.split("\n")) + 14
+                  for value in col for line in value.split("\n")) + 2
               for col in zip(*rows)]
-    if sum(widths) <= available:
+    padding = min(6, max(3, (available - sum(widths)) / (2 * len(widths))))
+    widths = [w + 2 * padding for w in widths]
+    if sum(widths) <= available + 1e-6:
         extra = (available - sum(widths)) / len(widths)
-        return [w + extra for w in widths]
+        return [w + extra for w in widths], padding
 
     # Cap only the widest columns. A long note should not squeeze short IDs.
     remaining = available
@@ -70,17 +72,19 @@ def column_widths(available):
         parser.error("Too many columns for portrait A4. Split the table or adapt the page size.")
     wrapped = [str(i) for i, w in enumerate(widths, 1) if w > cap]
     print("Check wrapping in column(s) " + ", ".join(wrapped), file=sys.stderr)
-    return [min(width, cap) for width in widths]
+    return [min(width, cap) for width in widths], padding
 
 
 if args.output.exists():
     parser.error("Choose a new output path")
 with BytesIO() as buffer:
     doc = SimpleDocTemplate(buffer, pagesize=A4)
-    widths = column_widths(doc.width - 12)  # Account for the frame's side padding.
+    widths, padding = column_widths(doc.width - 12)  # Account for the frame's side padding.
     data = [[para(value) for value in row] for row in rows]
     table = LongTable(data, colWidths=widths, repeatRows=1, spaceBefore=14)
     table.setStyle(TableStyle([
+        ("LEFTPADDING", (0, 0), (-1, -1), padding),
+        ("RIGHTPADDING", (0, 0), (-1, -1), padding),
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#dbeafe")),
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f3f6fa")]),
         ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#9fb1c6")),
