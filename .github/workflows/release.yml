@@ -46,5 +46,4 @@ jobs:
         run: |
           archive="pdf-skill-$GITHUB_REF_NAME.zip"
           gh release create "$GITHUB_REF_NAME" "$archive" "$archive.sha256" \
-            --repo "$GITHUB_REPOSITORY" --verify-tag \
-            --title "PDF Skill $GITHUB_REF_NAME" --notes-from-tag
+            --verify-tag --title "PDF Skill $GITHUB_REF_NAME" --notes-from-tag
