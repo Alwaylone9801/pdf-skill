@@ -1,0 +1,6 @@
+[
+  {"field_id": "name", "page": 1, "value": "Morgan Example"},
+  {"field_id": "enabled", "page": 1, "value": "/Yes"},
+  {"field_id": "region", "page": 1, "value": "r02"},
+  {"field_id": "priority", "page": 1, "value": "/high"}
+]

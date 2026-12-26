@@ -1,0 +1,30 @@
+# Extract content
+
+*Modified from Anthropic's PDF skill. See NOTICE.txt.*
+
+## Find and locate
+
+For page 8 use `pdftotext -f 8 -l 8 "input.pdf" -`. Add `-layout` for columns or use `pdftotext -bbox-layout input.pdf words.html` for word boxes. A PDFium alternative is `page.get_textpage().get_text_bounded()`. For known pages skip whole-file searches.
+
+- [Find text](../examples/extract/find_text.py) with `pypdf`. Example arguments `input.pdf "order number" --limit 5`. Read the indicated passages before quoting. The limit controls printed matches. Check variants, line wraps and image-only content before reporting no matches.
+- [Inspect a region](../examples/extract/region.py) with `pdfplumber` and `pypdf`. Start with `input.pdf 2` for metadata, page bounds and word coordinates. Add `--box 40 40 280 110` for text in a region. Coordinates are left, top, right, bottom in page points. Check column order visually if ambiguous. Metadata can be absent or stale.
+
+## Tables to Excel
+
+[Export tables](../examples/extract/tables.py) uses `pdfplumber` and `openpyxl`.
+
+```sh
+python "<skill>/examples/extract/tables.py" "input.pdf" "tables.xlsx" --pages 2 3
+```
+
+Default output has one sheet per detected table. Use `--join` only after confirming a single continuing table with one repeated header row, matching columns and units. Joined rows retain source page numbers. Verify page breaks for split rows. Check blanks, zeros and ambiguous values against the original.
+
+For unruled tables try `--borderless`. Use `--box` to isolate the same region on selected pages. For one unruled axis adjust only that strategy in a copy. Debug with `area.to_image(resolution=144).debug_tablefinder(settings).save("grid.png")` inside the open document.
+
+## Original image or visible figure
+
+Use `pdfimages -list "input.pdf"` for dimensions. For embedded pictures, create `images/` and run `pdfimages -f 1 -l 1 -p -all "input.pdf" "images/img"`. Check masks and duplicates.
+
+For a composite plot, labels or caption use [region.py](../examples/extract/region.py) with `input.pdf 1 --box 40 200 320 385 --png figure.png --dpi 216`. Inspect edges, legend and caption. For many figures use image boxes or caption positions to locate candidates.
+
+Empty pages, garbled glyphs or a digital header without body text can indicate missing content. Inspect the affected region and use [OCR](ocr.md) as needed. Keep reliable text intact.

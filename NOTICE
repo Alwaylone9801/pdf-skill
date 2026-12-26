@@ -1,0 +1,15 @@
+PDF Skill
+
+This project is licensed under the Apache License, Version 2.0.
+
+It incorporates material from two PDF skills licensed under Apache-2.0.
+
+Anthropic, skills/pdf
+https://github.com/anthropics/skills/tree/719bc4d770751e89b8937629f83a2f87bcdef070/skills/pdf
+
+OpenAI, skills/.curated/pdf
+https://github.com/openai/skills/tree/49f948faa9258a0c61caceaf225e179651397431/skills/.curated/pdf
+
+The PDF Skill project contributors reorganized the instructions into task
+guides, adapted the examples and form utilities, and changed how pages are
+rendered and verified. This project also adds standalone examples and tests.

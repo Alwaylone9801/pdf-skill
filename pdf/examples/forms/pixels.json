@@ -1,0 +1,18 @@
+{
+  "pages": [{"page_number": 2, "image_width": 600, "image_height": 800}],
+  "form_fields": [
+    {
+      "page_number": 2,
+      "description": "Name",
+      "label_bounding_box": [100, 106, 188, 136],
+      "entry_bounding_box": [224, 102, 436, 142],
+      "entry_text": {"text": "Ada Example", "font_size": 12}
+    },
+    {
+      "page_number": 2,
+      "description": "Check the box",
+      "entry_bounding_box": [98, 222, 114, 238],
+      "entry_text": {"text": "X", "font_size": 7}
+    }
+  ]
+}
