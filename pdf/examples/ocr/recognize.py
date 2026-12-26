@@ -18,6 +18,7 @@ parser.add_argument("--lang", required=True, help="For example, chi_sim+eng")
 parser.add_argument("--tessdata", default=os.getenv("TESSDATA_PREFIX"))
 parser.add_argument("--backend", choices=("auto", "tesseract", "tesserocr"), default="auto")
 parser.add_argument("--tesseract", help="Tesseract executable (selects CLI in auto mode)")
+parser.add_argument("--dpi", type=int, help="Override image DPI for OCR without resizing the image")
 parser.add_argument("--box", type=int, nargs=4, help="left top right bottom in image pixels")
 parser.add_argument("--line", action="store_true", help="Only for a single line")
 parser.add_argument("--expect", action="append", default=[], help="Require literal text before saving. Repeatable.")
@@ -27,11 +28,29 @@ if args.output.exists():
     parser.error("Choose a new output path")
 if args.min_confidence is not None and not 0 <= args.min_confidence <= 100:
     parser.error("Confidence threshold must be between 0 and 100")
+if args.dpi is not None and not 0 < args.dpi <= 2**31 - 1:
+    parser.error("DPI must be a positive 32-bit integer")
 if any(not value.strip() for value in args.expect):
     parser.error("Expected text cannot be empty")
 
 
-def read_cli(source):
+def image_dpi(image):
+    if args.dpi is not None:
+        return args.dpi
+    # Tesseract takes a single vertical resolution. PNG values can be fractional.
+    dpi = image.info.get("dpi")
+    try:
+        value = round(float(dpi[1] if isinstance(dpi, (tuple, list)) else dpi))
+        if 0 < value <= 2**31 - 1:
+            return value
+    except (IndexError, TypeError, ValueError, OverflowError):
+        pass
+    print("Missing or invalid image DPI. Pass --dpi if known, otherwise OCR may estimate it.",
+          file=sys.stderr)
+    return None
+
+
+def read_cli(source, dpi):
     exe = shutil.which(args.tesseract or "tesseract")
     if not exe:
         parser.error("Tesseract CLI missing. Supply --tesseract PATH or use tesserocr with --tessdata.")
@@ -39,6 +58,8 @@ def read_cli(source):
         base = Path(tmp) / "result"
         command = [exe, str(source.resolve()), str(base), "-l", args.lang,
                    "--psm", "7" if args.line else "3", "-c", "tessedit_create_txt=1"]
+        if dpi is not None:
+            command.extend(["--dpi", str(dpi)])
         if args.tessdata:
             command.extend(["--tessdata-dir", args.tessdata])
         if args.min_confidence is not None:
@@ -59,12 +80,14 @@ def read_image():
         args.backend == "auto" and not args.tesseract and args.tessdata
         and find_spec("tesserocr") and find_spec("PIL"))
     if not use_binding and not args.box:
-        return read_cli(args.image)
+        # The CLI reads embedded resolution directly, even without Pillow.
+        return read_cli(args.image, args.dpi)
     try:
         from PIL import Image
     except ImportError:
         parser.error("Cropping and tesserocr require Pillow")
     with Image.open(args.image) as original:
+        dpi = image_dpi(original)
         image = original
         if args.box:
             left, top, right, bottom = args.box
@@ -74,8 +97,8 @@ def read_image():
         if not use_binding:
             with TemporaryDirectory() as tmp:
                 crop = Path(tmp) / "crop.png"
-                image.save(crop, dpi=original.info.get("dpi", (300, 300)))
-                return read_cli(crop)
+                image.save(crop)
+                return read_cli(crop, dpi)
         if not args.tessdata:
             parser.error("Supply --tessdata or set TESSDATA_PREFIX for tesserocr")
         try:
@@ -85,6 +108,8 @@ def read_image():
         mode = PSM.SINGLE_LINE if args.line else PSM.AUTO
         with PyTessBaseAPI(path=args.tessdata, lang=args.lang, psm=mode) as api:
             api.SetImage(image)
+            if dpi is not None:
+                api.SetSourceResolution(dpi)
             return api.GetUTF8Text(), api.MapWordConfidences() if args.min_confidence is not None else []
 
 

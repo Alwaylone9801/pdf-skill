@@ -12,10 +12,11 @@ Both examples accept `--backend auto` (default), `tesseract` or `tesserocr`. Aut
 
 ## Text only
 
-Render relevant pages with `python "<skill>/scripts/convert_pdf_to_images.py" input.pdf scans --pages 3-5 --dpi 300`. Choose installed languages. Use `chi_sim+eng` for simplified Chinese and English.
+Render relevant pages with `python "<skill>/scripts/convert_pdf_to_images.py" input.pdf scans --pages 3-5 --dpi 300`. The PNG records the render DPI. Choose installed languages. Use `chi_sim+eng` for simplified Chinese and English.
 
 - CLI with Tesseract installed: check `tesseract --list-langs`. Run `tesseract scans/page_3.png scans/page_3 -l eng --dpi 300` for `page_3.txt`. In Python, `pytesseract.image_to_string(image, lang="eng")` uses the executable.
 - [Recognize a page or crop](../examples/ocr/recognize.py) with `scans/page_3.png page_3.txt --lang chi_sim+eng`. The CLI can process a whole image with standard Python. Cropping and the binding require Pillow. For a known single line add `--box 50 30 910 140 --line` in image pixels.
+- Both backends use image DPI when available. A crop keeps the same resolution. For missing or incorrect metadata, pass the known DPI to `recognize.py` (e.g. `--dpi 300` for a 300 DPI render). This overrides metadata without resampling. Leave it unset if unknown.
 - Add `--min-confidence 80` to flag uncertain words for review (up to 20 printed). High scores can still be wrong. Avoid printing sensitive words in shared logs. Use repeatable `--expect "INV-2026-0426"` only for independently known literal text. A missing substring blocks the output. Matching substrings do not verify other fields or their positions.
 
 If results conflict, inspect the original and retry only the affected region with a suitable language or single-line mode (CLI `--psm 7`). Changing language or segmentation can corrupt previously correct numbers. Keep full-page mode for mixed layouts.

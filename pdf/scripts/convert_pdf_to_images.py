@@ -37,7 +37,7 @@ def render(pdf_path, output_dir, pages=None, dpi=160):
             with closing(doc[number - 1]) as page:
                 with closing(page.render(scale=dpi / 72, draw_annots=True)) as bitmap:
                     path = output_dir / f"page_{number}.png"
-                    bitmap.to_pil().save(path)
+                    bitmap.to_pil().save(path, dpi=(dpi, dpi))
                     print(path)
 
 

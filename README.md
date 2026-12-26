@@ -140,6 +140,8 @@ python "<skill>/examples/ocr/searchable.py" input.pdf searchable.pdf \
 
 两个 OCR 示例都支持 `--backend auto|tesseract|tesserocr`。默认模式下用 `--tesseract` 指定可执行文件路径即可选择命令行。详见 [OCR 指南](pdf/references/ocr.md)。
 
+`convert_pdf_to_images.py` 会把渲染分辨率写入 PNG。`recognize.py` 识别整图或裁切区域时沿用图像分辨率。旧图缺失或误标分辨率时，可按已知值传入 `--dpi`，例如对按 300 DPI 渲染的图片使用 `--dpi 300`。此选项不改变像素。分辨率未知时省略该参数。
+
 ## 表格样式
 
 Agent 优先遵循用户指定的样式、模板和投稿要求。没有指定时按用途选用下列样式。直接运行 [CSV 长表](pdf/examples/create/multipage_table.py) 或 [中文实验报告](pdf/examples/create/chinese_report.py) 时，省略 `--style` 即使用 `screen`。

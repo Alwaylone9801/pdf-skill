@@ -290,6 +290,15 @@ runpy.run_path(sys.argv[0], run_name="__main__")"""
                      "-r", "100", "a.pdf", "preview")
         self.assertEqual(len(list(self.d.glob("preview*.jpg"))), 2)
 
+    def test_render_records_dpi_metadata(self):
+        render = ROOT / "pdf" / "scripts" / "convert_pdf_to_images.py"
+        for dpi in (144, 300):
+            with self.subTest(dpi=dpi):
+                self.run_cmd(sys.executable, render, "input.pdf", str(dpi), "--dpi", str(dpi))
+                with Image.open(self.d / str(dpi) / "page_1.png") as image:
+                    self.assertAlmostEqual(image.info["dpi"][0], dpi, delta=0.1)
+                    self.assertAlmostEqual(image.info["dpi"][1], dpi, delta=0.1)
+
     def test_batch_isolates_a_damaged_document(self):
         batch = self.d / "inputs"
         batch.mkdir()
@@ -331,11 +340,11 @@ runpy.run_path(sys.argv[0], run_name="__main__")"""
         exe = os.environ["PDF_TEST_TESSERACT"]
         self.check_searchable("--tesseract", exe)
         # With site packages disabled, a full image only needs the CLI.
-        command = [sys.executable, "-I", "-S", EXAMPLES / "ocr/recognize.py",
-                   "img/page_1.png", "result.txt", "--lang", "eng", "--tesseract", exe,
-                   "--min-confidence", "80", "--line"]
+        command = [sys.executable, "-I", "-S", EXAMPLES / "ocr/recognize.py", "img/page_1.png"]
+        flags = ["--lang", "eng", "--tesseract", exe, "--min-confidence", "80", "--line"]
         for expected in ("no-such-label", "8135"):
-            result = subprocess.run([*command, "--expect", expected], cwd=self.d, capture_output=True)
+            result = subprocess.run([*command, "result.txt", *flags, "--expect", expected],
+                                    cwd=self.d, capture_output=True)
             self.assertIn(b"Low-confidence words", result.stderr)
             if expected == "8135":
                 self.assertEqual(result.returncode, 0, result.stderr)
@@ -344,6 +353,11 @@ runpy.run_path(sys.argv[0], run_name="__main__")"""
                 self.assertIn(b"Expected text", result.stderr)
                 self.assertNotEqual(result.returncode, 0)
                 self.assertFalse((self.d / "result.txt").exists())
+        self.run_cmd(exe, "img/page_1.png", "control", "-l", "eng", "--psm", "7", "--dpi", "300")
+        self.run_cmd(*command, "explicit.txt", *flags, "--dpi", "300")
+        control = (self.d / "control.txt").read_text(encoding="utf-8").strip()
+        for output in ("result.txt", "explicit.txt"):
+            self.assertEqual((self.d / output).read_text(encoding="utf-8").strip(), control)
 
     def check_searchable(self, *options):
         from pypdf import PdfWriter

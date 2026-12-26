@@ -9,9 +9,15 @@
 | 表单 | [静态样件](tests/test_static_forms.py) 验证坐标预览、行边界、页面写入与独立 FreeText 批注。对非对称裁切的四个旋转方向分别用 Poppler 和 PDFium 检查。另用中文样件检查批注内容和两种模式的渲染。未测试第三方编辑器重新编辑批注。[交互测试](tests/test_interactive_forms.py) 验证控件外观、值、跨页字段和错误处理。 |
 | 专项模块 | [示例测试](tests/test_recipes.py) 分别用 Tesseract CLI 和 tesserocr 给混合 PDF 的英文扫描页补文字层。回读号码、检查正文并逐像素对比渲染，验证已知字段缺失时停止写入。另用 pikepdf 验证压缩、线性化、错误交叉引用修复，用含坏文件的目录验证批处理。 |
 | JavaScript | [Node 测试](tests/test_javascript.mjs) 验证了新增、追加、拆合、文字坐标、表单、外链、内部跳转和渲染。使用本地无界面 Edge 实测浏览器 PDF.js worker 和 Canvas，在内存中提供样件。 |
-| 综合验收 | 49 项 Python 测试、1 项 JavaScript 集成测试和 Skill 格式校验通过，无跳过项。第三节区分早期选路模拟与新示例的实际任务验证。未在 DSH 上测量调用费用。 |
+| 综合验收 | 53 项 Python 测试、1 项 JavaScript 集成测试和 Skill 格式校验通过，无跳过项。第三节区分早期选路模拟与新示例的实际任务验证。未在 DSH 上测量调用费用。 |
 
-### v1.1.0 候选版回归
+### v1.1.1 候选版回归
+
+- [示例测试](tests/test_recipes.py) 核对 144 和 300 DPI 的 PNG 元数据。在禁用第三方 Python 包时，整图 CLI 读取元数据和显式传入 `--dpi 300` 的结果都与直接调用 Tesseract 的英文样件一致。[DPI 参数测试](tests/test_ocr_dpi.py) 使用替身核对裁切、显式覆盖、缺失元数据、绑定设置顺序和非法输入。
+- 使用 DSH 的合成中英混排测试单做本地对照。重新渲染的 300 DPI PNG 与旧图逐像素一致。CLI 的整图、原图全幅裁切和旧图指定 DPI 均与直接调用 `tesseract --dpi 300` 的文本一致。绑定的三种路径也彼此一致。两端整页识别仍会误读姓名，改用纯中文单行裁切后均读对。此样件只用于排查分辨率传递，不能据此推算识别准确率。
+- 同一份可搜索 PDF 中，“实验记录”因文字层插入空格而未命中。使用 `--ignore-whitespace` 找到第 2 页的候选。保留 `--expect` 的字面匹配，避免跨字段误拼。
+
+### v1.1.0 回归
 
 | 场景 | 复测结果 |
 | --- | --- |
@@ -59,7 +65,7 @@
 
 ## 二、维护和复现
 
-入口含元数据共 2,917 字符，按 LF 换行计，低于 3,000 的维护目标。入口直连 9 份专题，[生成指南](pdf/references/create.md) 再按需引向[表格设计规范](pdf/references/table-styles.md)。10 份指南合计 27,556 字符，示例代码和数据另计。表格样式沿用已有依赖。此处统计的是文件长度，不代表实际计费量。
+入口含元数据共 2,917 字符，按 LF 换行计，低于 3,000 的维护目标。入口直连 9 份专题，[生成指南](pdf/references/create.md) 再按需引向[表格设计规范](pdf/references/table-styles.md)。10 份指南合计 27,852 字符，示例代码和数据另计。表格样式沿用已有依赖。此处统计的是文件长度，不代表实际计费量。
 
 ### 如何新增或修改例子
 
@@ -84,7 +90,7 @@
 - 在独立 Python 环境安装 [基础测试依赖](tests/requirements.txt)，运行 `python -m unittest discover -s tests -v`。使用 Poppler 的 `pdftoppm`、`pdftotext`、`pdfimages` 做渲染和提取测试。
 - 可选测试用到 `openpyxl==3.1.5`、`pikepdf==10.19.0` 和 `tesserocr==2.13.0`。本轮 Python 3.14.5 环境使用 libqpdf 12.4.4 和 Tesseract 5.5.4。设置 `PDF_TEST_FONT` 为含简体中文字形的 TrueType 文件，`PDF_TEST_TESSDATA` 为含 `eng.traineddata`、`chi_sim.traineddata` 和 `pdf.ttf` 的数据目录。缺失可选条件会跳过相关用例，检查汇总中的跳过数。
 - JavaScript 测试依赖和安装命令在 [测试文件](tests/test_javascript.mjs) 开头。运行 `node tests/test_javascript.mjs`。本轮用 Node 24.22.3，并设置 `PDF_TEST_BROWSER` 为 Microsoft Edge 可执行文件，开启浏览器样件验证。
-- 设置 `PDF_TEST_TESSERACT` 为 Tesseract 可执行文件的完整路径，启用独立 CLI 测试。确保它能从自己的数据目录读取 `eng.traineddata` 和 `pdf.ttf`。命令行测试不依赖 `tesserocr`。
+- 设置 `PDF_TEST_TESSERACT` 为 Tesseract 可执行文件的完整路径，启用独立 CLI 测试。确保它能从自己的数据目录读取 `eng.traineddata` 和 `pdf.ttf`。命令行测试不依赖 `tesserocr`。本次 CLI 为 5.5.6.20261219，绑定使用的引擎为 5.5.4。两者使用相同的中英文语言数据，比较文本时各自使用同一后端做对照。
 - 中文单行样件“合同编号 8135”在自动版面分析中出现首字误识。指定单行后回读正确，已在 OCR 模块和回归用例中记录。该设置只适合已知单行区域。
 
 ### 验证边界
