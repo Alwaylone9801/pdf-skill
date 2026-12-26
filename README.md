@@ -41,18 +41,30 @@ COVERAGE.md             # 能力覆盖和验证记录
 
 也可以直接克隆仓库，复制其中的 `pdf/` 目录。两种方式都无需安装仓库的测试依赖。
 
-在下载目录用 PowerShell 校验首版文件。其他版本请替换版本号。
+在下载目录中运行以下命令。将版本变量设为下载的标签名，保留开头的 `v`。
+
+**PowerShell 校验并解压**
 
 ```powershell
-$zip = 'pdf-skill-v1.0.0.zip'
+$version = 'v1.1.1'
+$zip = "pdf-skill-$version.zip"
 $expected = ((Get-Content -LiteralPath "$zip.sha256" -Raw) -split '\s+')[0]
 if ((Get-FileHash -LiteralPath $zip -Algorithm SHA256).Hash -ne $expected) {
     throw 'SHA-256 校验失败，请重新下载'
 }
-Expand-Archive -LiteralPath $zip -DestinationPath 'pdf-skill-v1.0.0'
+Expand-Archive -LiteralPath $zip -DestinationPath "pdf-skill-$version"
 ```
 
-Linux 用户可运行 `sha256sum -c pdf-skill-v1.0.0.zip.sha256`，macOS 用户可运行 `shasum -a 256 -c pdf-skill-v1.0.0.zip.sha256`。
+**Linux 或 macOS 校验**
+
+```bash
+version='v1.1.1'
+if [ "$(uname -s)" = Darwin ]; then
+    shasum -a 256 -c "pdf-skill-$version.zip.sha256"
+else
+    sha256sum -c "pdf-skill-$version.zip.sha256"
+fi
+```
 
 这个 Skill 没有安装步骤，也没有必须设置的环境变量。平台需要能读取 `SKILL.md`，Agent 需要能从该文件所在目录读取相对路径并执行脚本。
 
