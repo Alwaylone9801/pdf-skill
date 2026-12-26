@@ -4,6 +4,8 @@
 
 Keep the user's authoring workflow. For changes affecting layout or reading order, edit the source document if available and export a fresh PDF. For a fixed template see [Forms](forms.md) or [Operations](operations.md).
 
+For tables, follow the user's style or template first. Choose `screen` for digital reading or unspecified use, `print` for paper or handwritten records, and `academic` for journal tables. See [Table styles](table-styles.md) when designing or adapting a table.
+
 ## Choose a ReportLab example
 
 | Requested output | Example and arguments |

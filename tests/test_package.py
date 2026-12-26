@@ -84,8 +84,13 @@ class PackageTests(unittest.TestCase):
         # A maintenance budget for this repository, measured with LF newlines.
         self.assertLessEqual(len(text), 3000)
         links = set(re.findall(r"\]\((references/[^)]+\.md)\)", text))
+        # Only the create guide should bring table styling into context.
+        create = (SKILL / "references/create.md").read_text(encoding="utf-8")
+        self.assertIn("](table-styles.md)", create)
+        self.assertIn("references/create.md", links)
         self.assertEqual(links, {p.relative_to(SKILL).as_posix()
-                                 for p in (SKILL / "references").glob("*.md")})
+                                 for p in (SKILL / "references").glob("*.md")
+                                 if p.name != "table-styles.md"})
 
     def test_references_and_helpers_resolve_inside_skill(self):
         helpers = set()

@@ -17,11 +17,11 @@ Handle simple tasks directly. For other tasks open only the matching guide. Run 
 
 | When needed | Guide |
 | --- | --- |
-| Search, tables, coordinates, metadata, images, figures or broken text | [Extract](references/extract.md) |
+| Search, extract tables, metadata, images, figures or coordinates | [Extract](references/extract.md) |
 | Scans, OCR or a searchable copy | [OCR](references/ocr.md) |
 | Page selection, crop, watermark, password or permissions | [Operations](references/operations.md) |
 | Fill fields, write on static forms, add editable form notes or preview boxes | [Forms](references/forms.md) |
-| Create a PDF, Chinese report, long table or typeset document | [Create](references/create.md) |
+| Create PDFs, typeset reports, design or style tables | [Create](references/create.md) |
 | Render pages, check layout or sign off a finished design | [Render](references/render.md) |
 | Compress, linearize, repair, batch jobs or memory limits | [Advanced](references/advanced.md) |
 | JavaScript, Node, browser canvas, PDF.js or pdf-lib | [JavaScript](references/javascript.md) |
