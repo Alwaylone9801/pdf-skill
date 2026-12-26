@@ -23,7 +23,7 @@
 | --- | --- |
 | 中文 CSV → PDF → Excel | 自动测试使用 48 行 7 列合成数据，包含前导零、零值、长表头和中英混排。逐格核对全部 343 个单元格（含表头），另查每条记录的来源页。制表时先按字体度量列宽，优先压缩左右内边距，空间仍不足时才限制最宽列并提示复核。 |
 | 三种表格样式 | [表格样式测试](tests/test_table_styles.py) 单独复制 CSV 长表和中文报告脚本，各用 80 行数据验证跨页表头。默认输出与显式 `screen` 逐像素一致。`screen`、`print` 逐格核对内容，另测计算列底色和列号越界。`academic` 逐页检查三条横线，按阅读顺序核对每行文本。此项不保证无竖线表格可自动分列，导出需另验。 |
-| 旧版表格 | 对旧版生成的三页样件，DSH 复测使用 `--borderless --join` 得到 53、58、43 行，合计 154 行，并出现稀疏行警告。加 `--strict` 后拒绝写出。改用 `--vertical text --horizontal lines --intersection-y-tolerance 10` 得到 48 条记录、7 列。本样件去除单元格内的排版换行后逐格吻合。脚本保留原始换行，不自动拼接碎行。另一个 20 行英文样件用 `--borderless` 回读 84 个单元格（含表头），全部一致。 |
+| 旧版表格 | 本地复测旧版生成的三页样件。默认线策略和双轴文字策略在严格模式下都拒绝异常结构。改用 `--vertical text --horizontal lines --intersection-y-tolerance 10` 得到 48 条记录、7 列。本样件去除单元格内的排版换行后逐格吻合。脚本保留原始换行，不自动拼接碎行。20 行英文样件用 `--borderless` 回读 84 个单元格（含表头），全部一致。 |
 | 搜索 | 旧版样件宽松检索分别返回 48 个班级和 5 个英文候选。新版同一 CSV 生成两页，默认检索分别命中 48 次和 5 次。人工检查两页渲染。测试还区分了 `12 34` 与 `1234`。 |
 | 环境 | [诊断测试](tests/test_environment.py) 在无第三方包的解释器中验证帮助信息、按需检查、语言数据和工具路径。使用 DSH 共享解释器实测了表格、搜索和 Tesseract CLI 路线，无需额外安装 Python OCR 绑定。 |
 | OCR | 在同一份合成扫描测试单上，两条路线都能在中文单行裁切后找回已知姓名。整页混合语言识别仍会误读该姓名。启用对应的 `--expect` 可拒绝写出错误结果。只核对发票号可以通过，不能据此推断其他字段无误。未测试真实旧稿或多种扫描设备。 |
@@ -87,15 +87,7 @@
 
 ### 本地复测
 
-以下命令在仓库根目录运行，使用独立的 Python 环境和[基础测试依赖](tests/requirements.txt)。示例采用 Windows 路径，Linux 和 macOS 下将 `.venv/Scripts/python.exe` 换成 `.venv/bin/python`。
-
-```bash
-uv venv .venv
-uv pip install --python .venv/Scripts/python.exe -r tests/requirements.txt
-.venv/Scripts/python.exe -m unittest discover -s tests -v
-```
-
-- Poppler 的 `pdftoppm`、`pdftotext`、`pdfimages` 用于渲染和提取测试。
+- 在独立 Python 环境安装 [基础测试依赖](tests/requirements.txt)，运行 `python -m unittest discover -s tests -v`。使用 Poppler 的 `pdftoppm`、`pdftotext`、`pdfimages` 做渲染和提取测试。
 - 可选测试用到 `openpyxl==3.1.5`、`pikepdf==10.19.0` 和 `tesserocr==2.13.0`。本轮 Python 3.14.5 环境使用 libqpdf 12.4.4 和 Tesseract 5.5.4。设置 `PDF_TEST_FONT` 为含简体中文字形的 TrueType 文件，`PDF_TEST_TESSDATA` 为含 `eng.traineddata`、`chi_sim.traineddata` 和 `pdf.ttf` 的数据目录。缺失可选条件会跳过相关用例，检查汇总中的跳过数。
 - JavaScript 测试依赖和安装命令在 [测试文件](tests/test_javascript.mjs) 开头。运行 `node tests/test_javascript.mjs`。本轮用 Node 24.22.3，并设置 `PDF_TEST_BROWSER` 为 Microsoft Edge 可执行文件，开启浏览器样件验证。
 - 设置 `PDF_TEST_TESSERACT` 为 Tesseract 可执行文件的完整路径，启用独立 CLI 测试。确保它能从自己的数据目录读取 `eng.traineddata` 和 `pdf.ttf`。命令行测试不依赖 `tesserocr`。本次 CLI 为 5.5.6.20261219，绑定使用的引擎为 5.5.4。两者使用相同的中英文语言数据，比较文本时各自使用同一后端做对照。
@@ -104,17 +96,6 @@ uv pip install --python .venv/Scripts/python.exe -r tests/requirements.txt
 ### 验证边界
 
 上述结果基于生成的样件。未直接运行独立的 qpdf、pdftk 或 OCRmyPDF 命令。逐页排版判断、复杂跨页表格的语义拼接、不同阅读器里的批注编辑和 DSH 实际费用仍需按真实任务观察。若只检查了部分页面，交付时写明实际范围。
-
-### 发布版本
-
-完成回归测试并将待发布的提交推送到 `main` 后，在该提交上创建带注释的稳定版标签。将下面的 `X.Y.Z` 换成实际版本号，标签注释会成为 Release Notes。
-
-```bash
-git tag -a vX.Y.Z -m "在这里填写本次变更和升级说明"
-git push origin refs/tags/vX.Y.Z
-```
-
-普通分支推送不会发布版本。推送新建的 `v主版本.次版本.补丁版本` 标签会触发[发布工作流](.github/workflows/release.yml)。它从标签对应的提交打包 `pdf/`，解压后运行[部署检查](tests/test_package.py)，核对入口、链接、许可证、上游版本和修改声明。检查通过后生成 SHA-256 校验文件，将它和部署包同时上传到 GitHub Release。
 
 ## 三、入口与成本决策的验收样例
 
