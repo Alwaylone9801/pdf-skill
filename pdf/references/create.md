@@ -12,6 +12,8 @@ Keep the user's authoring workflow. For changes affecting layout or reading orde
 | Table from an arbitrary UTF-8 CSV | [multipage_table.py](../examples/create/multipage_table.py) `data.csv report.pdf --title "Area by sample"`. First row is the repeated header. Add `--font body.ttf` for non-ASCII input. |
 | Chinese experiment report with calculated areas, units and page numbers | [chinese_report.py](../examples/create/chinese_report.py) `body.ttf report.pdf --csv measurements.csv`. Use only for the matching experiment or adapt a copy. |
 
+The CSV table uses a grid and measures each column with the selected font. If A4 is too narrow, it wraps the widest columns and prints their numbers. Check identifiers, long words and page breaks. For machine-readable delivery, [extract](extract.md) and compare the cells with the source CSV.
+
 The Chinese example expects positive decimal `length_mm,width_mm` columns. It multiplies dimensions and averages unrounded areas. Omitting `--csv` creates a labeled layout demo. For another experiment change the title, inputs, formula, units and columns together. Never use the demo as a real report.
 
 ## Adapt and check

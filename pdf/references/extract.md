@@ -19,7 +19,9 @@ python "<skill>/examples/extract/tables.py" "input.pdf" "tables.xlsx" --pages 2 
 
 Default output has one sheet per detected table. Use `--join` only after confirming a single continuing table with one repeated header row, matching columns and units. Joined rows retain source page numbers. Verify page breaks for split rows. Check blanks, zeros and ambiguous values against the original.
 
-For unruled tables try `--borderless`. Use `--box` to isolate the same region on selected pages. For one unruled axis adjust only that strategy in a copy. Debug with `area.to_image(resolution=144).debug_tablefinder(settings).save("grid.png")` inside the open document.
+Use known counts, e.g. `--join --expected-columns 7 --expected-rows 48 --strict`. Count business columns only and total exported rows excluding the first row of each detected table (assumed header). Mismatches stop export. Read per-table counts and warnings even on success. Strict mode rejects suspicious single columns (unless explicitly expected), empty tables, retained blank rows and very sparse rows. Check fragments against the PDF before merging anything.
+
+Use `--box` to isolate the table. For unruled tables try `--borderless` (text on both axes). Text-based row detection drops fully blank separators and reports how many. Use `--keep-empty-rows` for intentional blanks or `--drop-empty-rows` to remove them on ruled tables. For shaded rows without vertical rules try `--vertical text --horizontal lines --intersection-y-tolerance 10` and check the first and last row on every page. Tune in points. Use `lines_strict` to ignore rectangle edges.
 
 ## Original image or visible figure
 

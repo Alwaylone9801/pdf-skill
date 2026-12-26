@@ -88,6 +88,37 @@ class Recipes(unittest.TestCase):
             (2, "=abc", "0"), (2, "Null", None)])
         book.close()
 
+    @unittest.skipUnless(importlib.util.find_spec("openpyxl"), "optional openpyxl")
+    def test_table_guards_and_mixed_axes(self):
+        from openpyxl import load_workbook
+        c = canvas.Canvas(str(self.d / "shaded.pdf"), pagesize=(300, 400))
+        rows = [("ID", "Name", "Score")] + [(f"S{i:02}", "Ben", "0") for i in range(20)]
+        for i, row in enumerate(rows):
+            y = 360 - 17 * i
+            c.setFillGray(1 if i % 2 else 0.9)
+            c.rect(20, y, 260, 17, fill=1, stroke=0)
+            c.setFillGray(0)
+            for x, value in zip((26, 100, 200), row):
+                c.drawString(x, y + 4, value)
+        c.save()
+        for flags in (["--strict"], ["--expected-columns", "3"],
+                      ["--borderless", "--expected-rows", "19"]):
+            result = subprocess.run([sys.executable, EXAMPLES / "extract/tables.py",
+                                     "shaded.pdf", "bad.xlsx", "--pages", "1", *flags],
+                                    cwd=self.d, capture_output=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn(b"error:", result.stderr)
+            self.assertFalse((self.d / "bad.xlsx").exists())
+        for name, flags in (("text", ["--borderless"]),
+                            ("mixed", ["--vertical", "text", "--intersection-y-tolerance", "10"])):
+            out = name + ".xlsx"
+            summary = self.example("extract/tables.py", "shaded.pdf", out, "--pages", "1",
+                                   "--strict", "--expected-columns", "3", "--expected-rows", "20", *flags)
+            self.assertIn("data_rows=20", summary)
+            book = load_workbook(self.d / out)
+            self.assertEqual(list(book.active.values), rows)
+            book.close()
+
     def test_page_selection_and_rotation(self):
         self.example("operations/assemble.py", "merged.pdf", "--source", "a.pdf", "1,3,4",
                      "--source", "b.pdf", "all", "--rotate", "1", "90")

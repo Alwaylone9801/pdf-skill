@@ -5,7 +5,9 @@
 
 import argparse
 import csv
+from io import BytesIO
 from pathlib import Path
+import sys
 from xml.sax.saxutils import escape
 
 from reportlab.lib import colors
@@ -47,15 +49,42 @@ def footer(c, doc):
     c.restoreState()
 
 
-with args.output.open("xb") as dest:
-    doc = SimpleDocTemplate(dest, pagesize=A4)
-    # Adjust widths for the actual data. Allow for the frame's two side paddings.
-    widths = [(doc.width - 12) / len(rows[0])] * len(rows[0])
+def column_widths(available):
+    # Include two 6 pt cell paddings and a small allowance for rounding.
+    widths = [max(pdfmetrics.stringWidth(line, font, 10)
+                  for value in col for line in value.split("\n")) + 14
+              for col in zip(*rows)]
+    if sum(widths) <= available:
+        extra = (available - sum(widths)) / len(widths)
+        return [w + extra for w in widths]
+
+    # Cap only the widest columns. A long note should not squeeze short IDs.
+    remaining = available
+    for count, width in enumerate(sorted(widths), 1):
+        cap = remaining / (len(widths) - count + 1)
+        if width >= cap:
+            break
+        remaining -= width
+    if cap < 25:
+        parser.error("Too many columns for portrait A4. Split the table or adapt the page size.")
+    wrapped = [str(i) for i, w in enumerate(widths, 1) if w > cap]
+    print("Check wrapping in column(s) " + ", ".join(wrapped), file=sys.stderr)
+    return [min(width, cap) for width in widths]
+
+
+if args.output.exists():
+    parser.error("Choose a new output path")
+with BytesIO() as buffer:
+    doc = SimpleDocTemplate(buffer, pagesize=A4)
+    widths = column_widths(doc.width - 12)  # Account for the frame's side padding.
     data = [[para(value) for value in row] for row in rows]
     table = LongTable(data, colWidths=widths, repeatRows=1, spaceBefore=14)
     table.setStyle(TableStyle([
         ("BACKGROUND", (0, 0), (-1, 0), colors.HexColor("#dbeafe")),
         ("ROWBACKGROUNDS", (0, 1), (-1, -1), [colors.white, colors.HexColor("#f3f6fa")]),
+        ("GRID", (0, 0), (-1, -1), 0.4, colors.HexColor("#9fb1c6")),
         ("VALIGN", (0, 0), (-1, -1), "MIDDLE"),
     ]))
     doc.build([para(args.title, 18), table], onFirstPage=footer, onLaterPages=footer)
+    with args.output.open("xb") as dest:
+        dest.write(buffer.getbuffer())
